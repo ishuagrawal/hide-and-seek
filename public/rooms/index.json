@@ -1,0 +1,23 @@
+[
+  {
+    "slug": "greenhouse",
+    "name": "Greenhouse",
+    "blurb": "Winding paths, a spiral stair, and a hundred pots",
+    "difficulty": "Medium",
+    "photo": "photo.jpg"
+  },
+  {
+    "slug": "attic",
+    "name": "Attic bedroom",
+    "blurb": "Beams, boxes, and a bed with room underneath",
+    "difficulty": "Easy",
+    "photo": "photo.jpg"
+  },
+  {
+    "slug": "antiques",
+    "name": "Antique shop",
+    "blurb": "Crooked shelves, a staircase, and clutter to the rafters",
+    "difficulty": "Hard",
+    "photo": "photo.jpg"
+  }
+]

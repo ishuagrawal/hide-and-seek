@@ -1,0 +1,20 @@
+// Live reveal flow: it plays in real time, Skip ends it cleanly, and the game starts.
+import puppeteer from "puppeteer-core";
+import { mkdir } from "node:fs/promises";
+const out = process.argv[2] || "./.cache/reveal";
+await mkdir(out, { recursive: true });
+const browser = await puppeteer.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: "new" });
+const page = await browser.newPage();
+await page.setViewport({ width: 1280, height: 800 });
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+await page.goto(`${process.env.BASE || "http://localhost:5173"}/?room=greenhouse&reveal`, { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 6000));
+await page.screenshot({ path: `${out}/live-reveal.png` });
+const during = await page.evaluate(() => ({ phase: window.__hs.game.phase, panel: !document.querySelector("#reveal").hidden, hudHidden: getComputedStyle(document.querySelector("#hud")).visibility, spider: window.__hs.game.spider.object.visible, step: document.querySelector("#reveal-step").textContent }));
+await page.keyboard.press("Space");
+await new Promise((r) => setTimeout(r, 1800));
+const after = await page.evaluate(() => ({ phase: window.__hs.game.phase, panel: !document.querySelector("#reveal").hidden, skip: !document.querySelector("#reveal-skip").hidden, hud: getComputedStyle(document.querySelector("#hud")).visibility, spider: window.__hs.game.spider.object.visible, dim: window.__hs.game.room.uniforms.uDim.value }));
+await page.screenshot({ path: `${out}/after-skip.png` });
+console.log(JSON.stringify({ during, after }), errors.length ? "ERRORS " + errors.join(" | ") : "no errors");
+await browser.close();

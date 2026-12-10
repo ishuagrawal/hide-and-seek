@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#09080a" />
+    <title>Hide and Seek</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B7%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Line icons (24 grid, 1.75 stroke). Use with <svg><use href="#i-name"/></svg>. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></g></symbol>
+        <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9v10.5h4.5v-5.5h3v5.5H18V9"/></g></symbol>
+        <symbol id="i-again" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></g></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-camera" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5l1.5 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 6.5v11l8.5-5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4L18.5 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.8l-5.3 2.9 1.1-6-4.4-4.2 6-.8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+        <symbol id="i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v1.2h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z"/></g></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="currentColor"/></symbol>
+      </defs>
+    </svg>
+
+    <div id="stage">
+      <canvas id="view"></canvas>
+      <div id="fx"></div>
+      <div id="vignette"></div>
+    </div>
+
+    <header id="hud" hidden>
+      <div class="hud-left">
+        <span class="hud-room" id="room-name"></span>
+        <span class="hud-round" id="round">Round 1</span>
+      </div>
+      <div class="hud-timer"><span id="timer">0.0</span></div>
+      <div class="hud-actions">
+        <div id="lamp-chip" class="lamp-chip" data-state="wait" hidden title="After a minute you can switch on a lamp, then one more every 25 seconds"><svg><use href="#i-bulb" /></svg><span id="lamp-text">1:00</span></div>
+        <button id="btn-sound" class="icon-btn" aria-label="Mute sound" title="Sound (M)"><svg><use href="#i-sound" /></svg></button>
+        <button id="btn-exit" class="icon-btn" aria-label="Home" title="Home (Esc)"><svg><use href="#i-home" /></svg></button>
+      </div>
+    </header>
+    <div id="hint" class="hint" hidden><span class="hint-dot"></span><span id="hint-text"></span></div>
+    <div id="toast" role="status"></div>
+
+    <!-- "What Nano Banana 3 sees": built from the same pieces as the HUD and the hint pill. -->
+    <div id="reveal-top" class="reveal-top" hidden>
+      <span class="hud-room">What Nano Banana 3 sees</span>
+      <span class="hud-round" id="reveal-step">Step 1 of 5</span>
+    </div>
+    <div id="reveal" class="reveal" hidden aria-live="polite">
+      <span class="reveal-dots" id="reveal-dots"></span>
+      <span class="reveal-copy" id="reveal-copy"><b id="reveal-title">Depth</b><span id="reveal-text"></span><span id="reveal-legend"></span></span>
+    </div>
+    <button id="reveal-skip" class="btn btn-secondary btn-sm reveal-skip" hidden>Skip<kbd>Space</kbd></button>
+
+    <main id="title" class="screen">
+      <div class="menu-bg" aria-hidden="true"><div class="menu-photo"></div><div class="menu-photo lit"></div></div>
+      <div class="menu">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="overline">A flashlight game</p>
+            <h1 class="logo" aria-label="Hide and Seek">Hide <em>&amp;</em> Seek</h1>
+            <p class="tagline">Lights out. Itsy is hiding somewhere in a real room, rebuilt in 3D from a single photo. The moment your light touches her, she runs.</p>
+            <ul class="controls">
+              <li><kbd><span class="mouse">Move</span><span class="touch">Drag</span></kbd>Aim the light</li>
+              <li><kbd><span class="mouse">Click</span><span class="touch">Tap</span></kbd>Knock on furniture</li>
+              <li><kbd><span class="mouse">Click</span><span class="touch">Tap</span> Itsy</kbd>Catch her</li>
+              <li><kbd><span class="mouse">Click</span><span class="touch">Tap</span> lamp</kbd>Switch it on, after a minute</li>
+            </ul>
+          </div>
+          <div class="mascot-wrap" aria-hidden="true">
+            <div class="mascot-pool"></div>
+            <canvas id="mascot" width="320" height="320"></canvas>
+          </div>
+        </section>
+        <section class="rooms-section">
+          <div class="section-head"><h2>Choose a room</h2><span class="rule"></span></div>
+          <div id="rooms" class="rooms"></div>
+        </section>
+        <div class="foot">
+          <p>Each room is perceived by Nano Banana 3: depth in meters, surface directions, every object outlined, the room with its furniture removed, and where a spider could hide.</p>
+          <button id="btn-reveal" class="btn btn-secondary btn-sm" hidden>See what Nano Banana 3 sees<svg><use href="#i-play" /></svg></button>
+        </div>
+      </div>
+    </main>
+
+    <section id="scan" class="screen" hidden>
+      <div class="scan-card">
+        <div class="scan-photo">
+          <img id="scan-thumb" alt="Photo being scanned" />
+          <div class="scan-sweep"></div>
+        </div>
+        <div class="scan-body">
+          <p class="overline">Scanning</p>
+          <h2>Reading your room</h2>
+          <div class="progress"><div class="progress-fill" id="scan-progress"></div></div>
+          <ol id="scan-steps"></ol>
+          <p id="scan-error" class="error" hidden></p>
+          <button id="scan-back" class="btn btn-secondary" hidden><svg><use href="#i-back" /></svg>Back</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="win" class="overlay" hidden>
+      <div class="win-card">
+        <p class="overline">Found her</p>
+        <p class="win-time" id="win-time">0.0<small>s</small></p>
+        <div class="stars" id="stars" aria-label="Rating">
+          <svg class="star"><use href="#i-star" /></svg>
+          <svg class="star"><use href="#i-star" /></svg>
+          <svg class="star"><use href="#i-star" /></svg>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt>Best</dt><dd id="win-best">–</dd></div>
+          <div class="stat"><dt>Round</dt><dd id="win-round">1</dd></div>
+        </dl>
+        <p class="win-note" id="win-note"></p>
+        <div class="row">
+          <button id="btn-rooms" class="btn btn-secondary"><svg><use href="#i-home" /></svg>Home<kbd>Esc</kbd></button>
+          <button id="btn-again" class="btn btn-primary"><svg><use href="#i-again" /></svg>Hide again<kbd>↵</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <input id="file" type="file" accept="image/*" hidden />
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
