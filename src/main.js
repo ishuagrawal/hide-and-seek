@@ -701,12 +701,12 @@ function hearts(g) {
 }
 
 let toastTimer = 0;
-function toast(text) {
+function toast(text, ms = 1400) {
   const el = $("#toast");
   el.textContent = text;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 1400);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms);
 }
 
 let hintTimer = 0;
@@ -767,10 +767,24 @@ async function playTestRoom(opts = {}) {
   await startRoom(buildTestRoom(), "Test bedroom", opts);
 }
 
+let loadingRoom = false;
+
 async function playBuiltIn(room, opts = {}) {
+  if (loadingRoom) return; // a second click while the images download
+  loadingRoom = true;
+  toast("Loading room…", 120000);
+  try {
+    await loadBuiltIn(room, opts);
+  } finally {
+    loadingRoom = false;
+    $("#toast").classList.remove("show");
+  }
+}
+
+async function loadBuiltIn(room, opts) {
   const base = `/rooms/${room.slug}`;
   const [photo, depth, normals, objects, hiding, empty, lights] = await Promise.all(
-    [room.photo || "photo.png", "depth.png", "normals.png", "objects.png", "hiding.png", "empty.png", "lights.png"].map((f) => loadImage(`${base}/${f}`).catch(() => null)),
+    [room.photo || "photo.png", "depth.png", "normals.png", "objects.png", "hiding.png", "empty.jpg", "lights.png"].map((f) => loadImage(`${base}/${f}`).catch(() => null)),
   );
   await startRoom({ photo, depth, normals, objects, hiding, empty, lights }, room.name, opts);
 }
@@ -921,7 +935,7 @@ function startMascot() {
 }
 
 async function buildRoomList() {
-  const status = await fetch("/api/status").then((r) => r.json()).catch(() => ({ hasKey: false }));
+  const status = await fetch("/api/status").then((r) => r.json()).catch(() => ({ offline: true })); // a static host has no API
   const rooms = await fetch("/rooms/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
   // Easiest first.
   const level = (room) => LEVELS[room.difficulty?.toLowerCase()] ?? 9;
@@ -965,7 +979,7 @@ async function buildRoomList() {
   }
   card(
     `<div class="room-thumb"><span class="upload-icon"><svg><use href="#i-camera" /></svg>Upload a photo</span></div>` +
-      label("Your own room", status.hasKey ? "Ready in about a minute" : "Needs GEMINI_API_KEY on the server"),
+      label("Your own room", status.hasKey ? "Ready in about a minute" : status.offline ? "Run it on your computer to use your photos" : "Needs GEMINI_API_KEY on the server"),
     () => $("#file").click(),
     !status.hasKey,
     "upload",

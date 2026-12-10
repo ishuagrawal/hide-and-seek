@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .cache/
+.vercel/
 .DS_Store
 .env
 .env.local

@@ -48,11 +48,16 @@ const png = (await readFile(original)).toString("base64");
 
 await Promise.all(
   Object.keys(TASKS).map(async (task) => {
-    const out = path.join(dir, `${task}.png`);
+    // The empty room is only ever looked at, so it ships as a small JPEG. The rest stay lossless.
+    const out = path.join(dir, task === "empty" ? "empty.jpg" : `${task}.png`);
     if (await stat(out).then(() => true, () => false)) return console.log(`[${slug}] ${task}: cached`);
     const t = Date.now();
     const result = await perceive(task, png, { aspectRatio });
-    if (result.png) await writeFile(out, result.png);
+    if (result.png && task === "empty") {
+      const full = path.join(ROOT, ".cache", "room-sources", `${slug}-empty.png`);
+      await writeFile(full, result.png);
+      execFileSync("sips", ["-s", "format", "jpeg", "-s", "formatOptions", "88", "-Z", "1920", full, "--out", out], { stdio: "ignore" });
+    } else if (result.png) await writeFile(out, result.png);
     console.log(`[${slug}] ${task}: ${result.png ? "ok" : "abstained"} in ${((Date.now() - t) / 1000).toFixed(1)}s${result.text ? ` (text: ${result.text.slice(0, 80)})` : ""}`);
   }),
 );
